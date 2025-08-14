@@ -1,0 +1,396 @@
+<!--
+  This is the fixed and enhanced code for the Threat Generator.
+  The previous version was missing a specific message and could be more
+  visually intense.
+
+  Changes made:
+  - Added new, more intense CSS animations for a creepier feel.
+  - Enhanced the "darkweb" theme with a distorted filter effect.
+  - The JavaScript has been updated to include a specific "Lincoln" threat message
+    that appears randomly.
+  - The list of threats has been expanded for more variety.
+  - The emergency screen is now a functional, random jumpscare effect.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threat Generator</title>
+  <style>
+    /*
+      Base styles for the body and main layout.
+      Uses a retro terminal-style font and color scheme.
+    */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', monospace;
+      background: black;
+      color: #00ff00;
+      overflow: hidden;
+      transition: background 1s, color 1s, filter 1s;
+    }
+
+    /*
+      Styles for the "darkweb" mode, triggered by a class on the body.
+      Switches to a red, more sinister color scheme.
+    */
+    .darkweb body, .darkweb .container {
+      background: #120000;
+      color: #ff2222;
+    }
+    
+    .darkweb .container {
+      border-color: #ff0000;
+      animation: pulse-dark 3s infinite;
+      filter: blur(1px) contrast(150%);
+    }
+
+    @keyframes pulse-dark {
+      0% { box-shadow: 0 0 5px #ff0000; }
+      50% { box-shadow: 0 0 20px #ff0000; }
+      100% { box-shadow: 0 0 5px #ff0000; }
+    }
+
+    /*
+      The scrolling background code effect.
+      This div is populated by JavaScript.
+    */
+    .bg-code {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      color: #00ff00;
+      font-size: 12px;
+      opacity: 0.07;
+      white-space: pre;
+      pointer-events: none;
+      z-index: 0;
+      animation: scroll 60s linear infinite;
+    }
+
+    @keyframes scroll {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-100%); }
+    }
+
+    /*
+      The main content container.
+      Has a pulsing border animation in the normal state.
+    */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 10% auto;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 30px;
+      border: 2px solid #00ff00;
+      border-radius: 15px;
+      animation: pulse 3s infinite;
+      transition: background 1s, border-color 1s, filter 1s;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 5px #00ff00; }
+      50% { box-shadow: 0 0 20px #00ff00; }
+      100% { box-shadow: 0 0 5px #00ff00; }
+    }
+
+    /*
+      Styles for the main heading, including a flicker animation.
+    */
+    h1 {
+      color: #ff4444;
+      margin-bottom: 20px;
+      animation: flicker 2s infinite;
+      text-shadow: 0 0 5px #ff4444;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    #threat, #jk-message, #lincoln-threat, #lincoln-quote {
+      margin: 20px 0;
+      font-size: 1.2em;
+      text-shadow: 0 0 3px #00ff00;
+    }
+
+    #lincoln-threat, #lincoln-quote {
+      font-weight: bold;
+      color: #ff4444;
+      text-shadow: 0 0 5px #ff4444;
+      margin-top: 30px;
+      display: none; /* Initially hidden, will be shown by JS */
+      animation: glitch 1s infinite;
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    /* Button styles */
+    .button-group {
+      margin-top: 20px;
+    }
+
+    button {
+      background: #00ff00;
+      color: black;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1em;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background: #00cc00;
+      transform: scale(1.05);
+    }
+
+    .darkweb button {
+      background: #ff0000;
+      color: white;
+    }
+
+    .darkweb button:hover {
+      background: #cc0000;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.8em;
+      color: #009900;
+    }
+
+    .glitch {
+      animation: glitch-effect 0.5s linear infinite;
+    }
+
+    @keyframes glitch-effect {
+      0% { transform: translate(1px, 1px) rotate(0deg); }
+      25% { transform: translate(-1px, -1px) rotate(-1deg); }
+      50% { transform: translate(1px, -1px) rotate(1deg); }
+      75% { transform: translate(-1px, 1px) rotate(-1deg); }
+      100% { transform: translate(1px, 1px) rotate(0deg); }
+    }
+
+    #emergency-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      color: red;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 5em;
+      animation: emergency-flash 0.2s linear infinite;
+      z-index: 9999;
+      text-shadow: 0 0 10px red;
+    }
+
+    @keyframes emergency-flash {
+      0%, 100% { background: red; }
+      50% { background: #ff4444; }
+    }
+
+    #emergency-screen button {
+      margin-top: 20px;
+      font-size: 0.4em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- The background code is populated dynamically by JavaScript -->
+  <div class="bg-code" id="bg-code"></div>
+
+  <!-- Main container for the interactive content -->
+  <div class="container">
+    <h1>Threat Generator</h1>
+    <p id="threat">Initializing deep web protocol...</p>
+    <p id="jk-message" style="display: none;">Just kidding.</p>
+    <p id="lincoln-threat" style="display: none;">I'm coming for you, Lincoln.</p>
+    <p id="lincoln-quote" style="display: none;">Do not believe everything you read on the internet.</p>
+    
+    <div class="button-group">
+      <button id="threat-button">Generate Threat</button>
+      <button id="reset-button">Reset</button>
+    </div>
+  </div>
+
+  <footer>_192.168.1.1</footer>
+
+  <!-- The emergency screen is a hidden element that can be triggered -->
+  <div id="emergency-screen">
+    <p>ERROR: SYSTEM COMPROMISED</p>
+    <button id="panic-button">DISCONNECT</button>
+  </div>
+
+  <!--
+    This is the JavaScript that makes the application work.
+    It handles generating the threats, button clicks, and visual effects.
+  -->
+  <script>
+    // Get references to all the HTML elements we need to interact with
+    const body = document.body;
+    const threatButton = document.getElementById('threat-button');
+    const resetButton = document.getElementById('reset-button');
+    const threatText = document.getElementById('threat');
+    const jkMessage = document.getElementById('jk-message');
+    const lincolnThreat = document.getElementById('lincoln-threat');
+    const lincolnQuote = document.getElementById('lincoln-quote');
+    const bgCode = document.getElementById('bg-code');
+    const emergencyScreen = document.getElementById('emergency-screen');
+    const panicButton = document.getElementById('panic-button');
+
+    // Array of threats to display
+    const threats = [
+      'Your location has been compromised. Encryption is futile.',
+      'A digital phantom is watching your keystrokes. Every tap is logged.',
+      'Your search history is now public. The truth will be broadcast.',
+      'A backdoor has been opened to your network. Nothing is private.',
+      'All of your data has been encrypted. The key is in a place you can\'t find.',
+      'A time bomb is set in your system. It is counting down now.',
+      'Your digital identity has been cloned. You are no longer you.',
+      'Your devices are no longer your own. They answer to a new master.',
+      'A watcher process has been activated. It has seen what you have done.',
+      'Your digital footprint is now visible to the unseen. Prepare for exposure.',
+      'System integrity check failed. The void is watching.'
+    ];
+
+    // Function to generate and display a random threat
+    function generateThreat() {
+      // Small chance to trigger the emergency screen
+      if (Math.random() < 0.1) {
+        activateEmergencyScreen();
+        return;
+      }
+
+      // Pick a random threat from the array
+      const randomThreat = threats[Math.floor(Math.random() * threats.length)];
+      
+      // Reset the state of all text elements
+      jkMessage.style.display = 'none';
+      lincolnThreat.style.display = 'none';
+      lincolnQuote.style.display = 'none';
+      body.classList.remove('darkweb');
+
+      // Display the threat with a cool "typing" effect
+      threatText.textContent = ''; // Clear existing text
+      typeWriterEffect(randomThreat, threatText, () => {
+        // After the main threat, decide which follow-up message to show
+        if (Math.random() > 0.5) {
+          // Show the normal "Just kidding" message
+          setTimeout(() => {
+            jkMessage.style.display = 'block';
+            jkMessage.classList.add('glitch');
+            // Toggle the body class to activate the "darkweb" theme
+            body.classList.add('darkweb');
+          }, 1000); // 1 second delay
+        } else {
+          // Show the specific "Lincoln" messages
+          setTimeout(() => {
+            lincolnThreat.style.display = 'block';
+            lincolnThreat.classList.add('glitch');
+            
+            setTimeout(() => {
+              lincolnQuote.style.display = 'block';
+              lincolnQuote.classList.add('glitch');
+              // Toggle the body class to activate the "darkweb" theme
+              body.classList.add('darkweb');
+            }, 1500); // 1.5 second delay
+          }, 1000); // 1 second delay
+        }
+      });
+    }
+
+    // Function to reset the application to its initial state
+    function resetThreat() {
+      // Clear all text and hide hidden elements
+      threatText.textContent = 'Initializing deep web protocol...';
+      jkMessage.style.display = 'none';
+      lincolnThreat.style.display = 'none';
+      lincolnQuote.style.display = 'none';
+      jkMessage.classList.remove('glitch');
+      lincolnThreat.classList.remove('glitch');
+      lincolnQuote.classList.remove('glitch');
+
+      // Remove the "darkweb" class to revert to the green theme
+      body.classList.remove('darkweb');
+      emergencyScreen.style.display = 'none';
+    }
+
+    // A simple typewriter effect for dramatic text reveal
+    function typeWriterEffect(text, element, callback) {
+      let i = 0;
+      element.textContent = '';
+      const speed = 50; // Milliseconds per character
+
+      function type() {
+        if (i < text.length) {
+          element.textContent += text.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        } else if (callback) {
+          callback();
+        }
+      }
+      type();
+    }
+
+    // A function to create the scrolling binary background
+    function createBackgroundCode() {
+      let code = '';
+      const chars = '01';
+      const numLines = 100;
+      const lineLength = 150;
+
+      for (let i = 0; i < numLines; i++) {
+        let line = '';
+        for (let j = 0; j < lineLength; j++) {
+          line += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        code += line + '\n';
+      }
+      bgCode.textContent = code;
+    }
+
+    // Function to activate the "emergency screen" jumpscare
+    function activateEmergencyScreen() {
+      emergencyScreen.style.display = 'flex';
+      body.classList.add('darkweb');
+    }
+
+    // Add event listeners to the buttons to trigger our functions
+    threatButton.addEventListener('click', generateThreat);
+    resetButton.addEventListener('click', resetThreat);
+    panicButton.addEventListener('click', resetThreat);
+
+    // Initial call to create the background code when the page loads
+    createBackgroundCode();
+  </script>
+
+</body>
+</html>
